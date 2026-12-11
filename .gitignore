@@ -29,3 +29,7 @@ tests/fixtures/data/
 .agents/
 .claude/
 skills-lock.json
+
+# Frontend: dependencies, and the built site (made by `npm run build`, and by Vercel on deploy)
+frontend/node_modules/
+gst_credit_finder/static/
