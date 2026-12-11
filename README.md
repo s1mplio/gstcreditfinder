@@ -35,6 +35,7 @@ cd C:\GSTCreditFinder
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements-dev.txt
+cd frontend; npm install; npm run build; cd ..
 
 python run_web.py
 ```
@@ -86,6 +87,19 @@ On the results page, enter the ITC claimed in GSTR-3B Table 4A(5). The app compa
 ### Privacy policy and terms
 
 `/privacy` and `/terms` are **templates**. Replace every `[bracketed]` item with your business details and have a lawyer review them before launch.
+
+## Changing the website
+
+The website is a React app in `frontend/` (TypeScript, Vite, Tailwind CSS). It builds into `gst_credit_finder/static/`, which FastAPI serves. That folder isn't committed: build it once before starting the server, and Vercel builds it on every deploy (`buildCommand` in `vercel.json`).
+
+```powershell
+cd frontend
+npm install
+npm run dev      # http://localhost:5173, with /api sent to the backend on :8080 (start python run_web.py too)
+npm run build    # type-checks, then writes the site into gst_credit_finder/static/
+```
+
+Until the site is built, the server answers with a page saying so, and the page tests are skipped.
 
 ## Deploy to Vercel
 
@@ -208,9 +222,10 @@ gst_credit_finder/
 ├── report.py           # Summary, supplier reminders, Excel report
 ├── service.py          # One check, shared by website and command line
 ├── web.py              # Website (FastAPI)
-├── static/             # Web pages: index.html, app.js, style.css, privacy, terms
+├── static/             # Built website (from frontend/), privacy and terms pages
 └── cli.py              # Command line
-tests/                  # 87 tests
+frontend/               # Website source: React + TypeScript + Vite + Tailwind
+tests/                  # 88 tests
 └── fixtures/
     └── generate_sample.py  # Fictional test data covering every situation
 run_web.py              # Starts the website
