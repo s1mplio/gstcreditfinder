@@ -1,0 +1,53 @@
+/* Styles for the static Privacy and Terms pages. */
+
+:root {
+  --ink: #1e2a78;
+  --text: #171b33;
+  --muted: #5b6283;
+  --rule: #e3e6ef;
+  --paper: #f6f7fb;
+  --marigold: #f2a30f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--text);
+  font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+a { color: var(--ink); }
+
+.wrap { max-width: 760px; margin: 0 auto; padding: 0 24px; }
+
+.nav { background: #fff; border-bottom: 1px solid var(--rule); }
+.nav-inner { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+.nav-link { font-weight: 500; text-decoration: none; }
+
+.brand {
+  display: inline-flex; align-items: center; gap: 10px;
+  font: 700 18px system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--text); text-decoration: none;
+}
+.brand.small { font-size: 15px; }
+.brand-mark {
+  display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 8px;
+  background: var(--ink); color: #fff; font-size: 16px;
+}
+.brand.small .brand-mark { width: 24px; height: 24px; font-size: 13px; }
+
+.legal { padding: 48px 24px 72px; }
+.legal h1 { font: 700 40px/1.1 system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0 0 8px; letter-spacing: -0.02em; }
+.legal h2 { font: 600 21px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif; margin: 36px 0 8px; }
+.legal p, .legal li { max-width: 68ch; }
+.muted { color: var(--muted); }
+
+.legal-note {
+  margin: 24px 0; padding: 14px 16px; border-radius: 10px;
+  background: #fff7e6; border: 1px solid #f7d58c; color: #6b4a00;
+}
+
+.footer { border-top: 1px solid var(--rule); background: #fff; }
+.footer-inner { display: flex; justify-content: space-between; align-items: center; padding: 20px 24px; }
+.footer-links { display: flex; gap: 20px; font-size: 14px; }

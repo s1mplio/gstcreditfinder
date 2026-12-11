@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from openpyxl import Workbook
 
 from gst_credit_finder import accounts, backup, notify, nudges
-from gst_credit_finder.web import app
+from gst_credit_finder.web import STATIC, app
 
 from conftest import POSTGRES, empty_database
 
@@ -261,6 +261,7 @@ def test_backup_copies_database_and_keeps_newest(fresh_db, monkeypatch):
         assert copy.execute("SELECT login FROM users").fetchall() == [("9822200050",)]
 
 
+@pytest.mark.skipif(not (STATIC / "index.html").is_file(), reason="website not built: run `npm run build` in frontend/")
 def test_privacy_and_terms_pages():
     client = TestClient(app)
     assert "Privacy Policy" in client.get("/privacy").text

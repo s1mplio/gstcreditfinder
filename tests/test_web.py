@@ -1,11 +1,18 @@
 import csv
 import io
+import re
 from pathlib import Path
 
+import pytest
 from fastapi.testclient import TestClient
 from openpyxl import Workbook, load_workbook
 
-from gst_credit_finder.web import app
+from gst_credit_finder.web import STATIC, app
+
+needs_built_site = pytest.mark.skipif(
+    not (STATIC / "index.html").is_file(),
+    reason="website not built: run `npm install && npm run build` in frontend/",
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 SAMPLE = ROOT / "tests" / "fixtures" / "data"
@@ -40,10 +47,28 @@ def gstr2b_files():
     ]
 
 
+@needs_built_site
 def test_home_page_and_assets():
-    assert "Find the GST credit you" in client.get("/").text
-    assert client.get("/static/app.js").status_code == 200
-    assert client.get("/static/style.css").status_code == 200
+    page = client.get("/").text
+    assert "Find the GST credit you" in page
+
+    # The built React bundle the page loads is served.
+    assets = re.findall(r'(?:src|href)="(/static/assets/[^"]+)"', page)
+    assert any(a.endswith(".js") for a in assets) and any(a.endswith(".css") for a in assets)
+    for asset in assets:
+        assert client.get(asset).status_code == 200
+
+
+@needs_built_site
+def test_app_pages_serve_the_app():
+    home = client.get("/").text
+    for path in ("/login", "/signup", "/dashboard", "/account", "/business/3", "/checks/12"):
+        response = client.get(path)
+        assert response.status_code == 200
+        assert response.text == home
+
+    assert client.get("/business/not-a-number").status_code == 422
+    assert client.get("/api/nothing-here").status_code == 404
 
 
 def test_upload_csv_register():

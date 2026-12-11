@@ -17,7 +17,7 @@ from typing import List, Optional
 from urllib.parse import urlsplit
 
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -94,7 +94,7 @@ async def lifespan(app):
 
 
 app = FastAPI(title="GST Credit Finder", version=__version__, lifespan=lifespan)
-app.mount("/static", StaticFiles(directory=STATIC), name="static")
+app.mount("/static", StaticFiles(directory=STATIC, check_dir=False), name="static")
 
 
 @app.middleware("http")
@@ -438,19 +438,46 @@ def remove_bill(business_id: int, bill_id: int, user: dict = Depends(current_use
 # PAGES + CHECKS
 # =========================================================
 
+NOT_BUILT = (
+    "<!doctype html><title>GST Credit Finder</title>"
+    "<p>The website hasn't been built yet. Run <code>npm install</code> and "
+    "<code>npm run build</code> in the <code>frontend</code> folder, then reload.</p>"
+)
+
+
+def _page(name: str):
+    path = STATIC / name
+    if not path.is_file():
+        return HTMLResponse(NOT_BUILT, status_code=503)
+    return FileResponse(path)
+
+
 @app.get("/")
 def index():
-    return FileResponse(STATIC / "index.html")
+    return _page("index.html")
+
+
+# The React app's own pages. The browser picks the screen from the URL,
+# so each of these returns the same index.html.
+APP_PAGES = ("/login", "/signup", "/reset", "/dashboard", "/account", "/business/{item_id}", "/checks/{item_id}")
+
+
+def app_page(item_id: Optional[int] = None):
+    return _page("index.html")
+
+
+for _path in APP_PAGES:
+    app.add_api_route(_path, app_page, methods=["GET"], include_in_schema=False)
 
 
 @app.get("/privacy")
 def privacy():
-    return FileResponse(STATIC / "privacy.html")
+    return _page("privacy.html")
 
 
 @app.get("/terms")
 def terms():
-    return FileResponse(STATIC / "terms.html")
+    return _page("terms.html")
 
 
 @app.get("/api/health")
